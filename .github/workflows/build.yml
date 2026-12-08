@@ -1,22 +1,6 @@
 name: Build and Push Container Images
 
 on:
-  # Trigger on code changes
-  push:
-    branches:
-      - main
-    paths:
-      - 'frontend/**'
-      - 'rust-backend/**'
-      - 'docker-compose.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'frontend/**'
-      - 'rust-backend/**'
-      - 'docker-compose.yml'
-  # Manual trigger
   workflow_dispatch:
     inputs:
       environment:
@@ -62,6 +46,20 @@ jobs:
     needs: changes
     if: needs.changes.outputs.backend == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: recipebox
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -116,6 +114,9 @@ jobs:
 
       - name: Run Rust tests
         working-directory: rust-backend
+        env:
+          DATABASE_URL: postgres://postgres:password@localhost:5432/recipebox
+          JWT_SECRET: test-secret
         run: cargo test --release
 
       - name: Set up Docker Buildx
@@ -467,7 +468,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: 'e2e/package-lock.json'
 

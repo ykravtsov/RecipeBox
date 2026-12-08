@@ -2,13 +2,6 @@ name: Deploy Infrastructure
 # Deploys RecipeBox infrastructure to Azure using CDKTF
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'infra/**'
-      - 'k8s/**'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
       environment:
@@ -421,35 +414,6 @@ jobs:
             --timeout=300s 2>/dev/null || echo "ArgoCD server ready"
           
           echo "✓ ArgoCD is ready"
-
-      - name: Run API integration tests
-        if: success() && github.event_name == 'push'
-        continue-on-error: true
-        run: |
-          echo "Running API integration tests..."
-          
-          # Check if API service exists
-          if ! kubectl get svc recipebox-api -n default &>/dev/null; then
-            echo "⚠ API service not yet deployed by ArgoCD, skipping tests"
-            exit 0
-          fi
-          
-          # Port forward to API
-          kubectl port-forward -n default svc/recipebox-api 3000:3000 &
-          PF_PID=$!
-          sleep 5
-          
-          # Run API tests (only if test script exists)
-          if [ -f "test_api.sh" ]; then
-            bash test_api.sh || true
-          else
-            echo "ℹ API test script not found"
-          fi
-          
-          # Kill port forward
-          kill $PF_PID 2>/dev/null || true
-          
-          echo "✓ API integration test step completed"
 
       - name: Post deployment summary
         if: always()

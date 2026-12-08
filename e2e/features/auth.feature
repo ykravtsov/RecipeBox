@@ -20,7 +20,7 @@ Feature: Authentication
         And I click the login button
         Then I should see an error message
 
-    Scenario: Logout and redirect away from recipes
+    Scenario: Logout and return home
         Given I am logged in with email "testuser@example.com" and password "Test123!"
         When I click the logout button
-        Then I should be redirected to the login page
+        Then I should be redirected to the home page

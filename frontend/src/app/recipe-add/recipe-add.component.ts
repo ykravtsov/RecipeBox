@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { RecipeService } from '../services/recipe.service';
 import { Recipe } from '../models/recipe';
@@ -12,7 +12,6 @@ import { ImportRecipeDialogComponent } from '../import-recipe-dialog/import-reci
     selector: 'app-recipe-add',
     imports: [
       ReactiveFormsModule,
-      FormsModule,
       RouterLink,
       MatDialogModule,
     ],

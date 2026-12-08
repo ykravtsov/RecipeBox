@@ -4,15 +4,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
-import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { MealService, Meal } from '../services/meal.service';
-import { Recipe } from '../models/recipe';
 
 @Component({
     standalone: true,
     selector: 'app-meal',
-    imports: [MatCardModule, MatButtonModule, MatIconModule, MatListModule, MatDialogModule],
+    imports: [MatCardModule, MatButtonModule, MatIconModule, MatListModule],
     templateUrl: './meal.component.html',
     styleUrl: './meal.component.scss'
 })
@@ -25,7 +23,7 @@ export class MealComponent implements OnInit, OnDestroy {
   };
   private subscription: Subscription = new Subscription();
 
-  constructor(private mealService: MealService, private dialog: MatDialog) { }
+  constructor(private mealService: MealService) { }
 
   ngOnInit(): void {
     this.subscription = this.mealService.currentMeal$.subscribe(meal => {

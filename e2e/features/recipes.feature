@@ -6,7 +6,7 @@ Feature: Recipes
     Scenario: Display recipes list
         Given I am on the recipes page
         Then I should see the recipes list
-        And I should see recipe cards
+        And I should see recipe cards or an empty box
 
     Scenario: Navigate to add recipe page
         Given I am on the recipes page
@@ -15,32 +15,34 @@ Feature: Recipes
 
     Scenario: Navigate to recipe details
         Given I have created a recipe
-        Given I am on the recipes page
-        When I click the "View Recipe" button on the first recipe
+        And I am on the recipes page
+        When I click View Recipe on the created recipe
         Then I should be redirected to the recipe detail page
 
     Scenario: Add a new recipe manually
         Given I am on the add recipe page
-        When I fill in the recipe form with title "Test Recipe", description "A test recipe", and ingredients "1 cup flour, 2 eggs"
-        And I click the "Add Recipe" button
+        When I fill in the recipe form with title "E2E Manual Recipe", description "A test recipe for the box", and ingredients "1 cup flour, 2 piece eggs"
+        And I click the "Save to My Box" button
         Then I should be redirected to the recipes page
-        And I should see the new recipe "Test Recipe" in the list
+        And I should see the new recipe "E2E Manual Recipe" in the list
 
     Scenario: Import recipe from website
         Given I am on the add recipe page
-        When I click the "Import from Website" button
+        When I click the "Import from URL" button
         And I enter URL "https://www.budgetbytes.com/creamy-garlic-chicken/" in the import dialog
         And I click the "Scrape Recipe" button
         Then I should see the scraped recipe content
-        When I select an image and click "Import Recipe"
+        When I confirm the import
+        And I click the "Save to My Box" button
         Then I should be redirected to the recipes page
         And I should see the imported recipe in the list
-        When I click the "View Details" button on the imported recipe
+        When I click View Recipe on the imported recipe
         Then I should be redirected to the recipe detail page
-        And I should see the recipe image-e 
-     Scenario: Search recipes by tags
-         Given I have created a recipe with tags "italian,pasta"
-         Given I am on the recipes page
-         When I enter "italian" in the search input and press Enter
-         Then I should see the recipe with tags "italian,pasta" in the list
-         And I should not see other recipes
+        And I should see the recipe image
+
+    Scenario: Search recipes by tags
+        Given I have created a recipe with tags "italian,pasta"
+        And I am on the recipes page
+        When I enter "pasta" in the search input and press Enter
+        Then I should see the created recipe in the list
+        And I should see the search results

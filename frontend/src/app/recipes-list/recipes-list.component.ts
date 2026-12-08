@@ -68,6 +68,7 @@ export class RecipesListComponent implements OnInit, OnDestroy {
     if (term && !this.searchTerms.includes(term)) {
       this.searchTerms.push(term);
       this.searchQuery = '';
+      this.searchRecipes();
     }
     if (this.searchTerms.length > 0) {
       this.searchRecipes();
