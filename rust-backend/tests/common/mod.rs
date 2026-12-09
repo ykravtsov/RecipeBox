@@ -8,12 +8,9 @@ use http_body_util::BodyExt;
 use tower::ServiceExt;
 
 pub async fn app() -> Router {
-    unsafe {
-        std::env::set_var("JWT_SECRET", "test-secret");
-    }
-    let database_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
-        "postgres://postgres:password@localhost:5432/recipebox".to_string()
-    });
+    let _ = std::env::var("JWT_SECRET").expect("JWT_SECRET must be set for tests");
+    let database_url =
+        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set for tests");
     let db = rust_backend::connect_and_migrate(&database_url)
         .await
         .expect("DATABASE_URL must point at a running Postgres");

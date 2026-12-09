@@ -48,25 +48,32 @@ RecipeBox follows a modern web application architecture with the following compo
    cd RecipeBox
    ```
 
-2. **Start the database**
+2. **Configure local secrets**
 
    ```bash
-   docker-compose up -d postgres
+   cp .env.example .env
+   # Set POSTGRES_PASSWORD and JWT_SECRET in .env (required by docker-compose)
    ```
 
-3. **Setup the Backend**
+3. **Start the database**
+
+   ```bash
+   docker compose up -d postgres
+   ```
+
+4. **Setup the Backend**
 
    ```bash
    cd rust-backend
-   export DATABASE_URL=postgres://postgres:password@localhost/recipebox
-   export JWT_SECRET=dev-secret
+   set -a && source ../.env && set +a
+   export DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@localhost:5432/recipebox"
    # Optional: create the e2e test user (testuser@example.com / Test123!)
    export SEED_TEST_USER=true
    cargo build
    cargo run
    ```
 
-4. **Setup the Frontend** (in a new terminal)
+5. **Setup the Frontend** (in a new terminal)
 
    ```bash
    cd frontend
@@ -74,15 +81,17 @@ RecipeBox follows a modern web application architecture with the following compo
    ng serve
    ```
 
-5. **Access the application**
+6. **Access the application**
    - Frontend: http://localhost:4200
    - Backend API: http://localhost:3000
 
 ### Running Tests
 
 ```bash
-# Backend Tests
+# Backend Tests (requires DATABASE_URL + JWT_SECRET from your local .env)
 cd rust-backend
+set -a && source ../.env && set +a
+export DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@localhost:5432/recipebox"
 cargo test
 
 # Frontend Tests
