@@ -3,10 +3,11 @@ version: "3.8"
 services:
   postgres:
     image: postgres:15
+    env_file:
+      - .env
     environment:
       POSTGRES_DB: recipebox
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
@@ -20,13 +21,13 @@ services:
   rust-backend:
     build:
       context: ./rust-backend
+    env_file:
+      - .env
     depends_on:
       postgres:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://postgres:password@postgres/recipebox
-      JWT_SECRET: ${JWT_SECRET}
-      XAI_API_KEY: ${XAI_API_KEY}
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres/recipebox
       SEED_TEST_USER: "true"
     ports:
       - "3000:3000"
